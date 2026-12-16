@@ -24,8 +24,125 @@
   line-height: 1.8;
 }
 
+
 .hera-hidden {display: none !important;}
+
+/* スマートフォンでの運動名の文字サイズ調整 */
+@media screen and (max-width: 600px) {
+  #exerciseName {
+    font-size: clamp(20px, 6.5vw, 32px);
+    line-height: 1.3;
+    letter-spacing: 0;
+    margin: 12px 0 16px;
+    
+    white-space: nowrap;
+  }
+
+  /* スマートフォンでの余白調整 */
+  .hera-wrap {
+    margin: 10px auto;
+    padding: 0 12px 20px;
+  }
+
+  #progress {
+    margin: 8px 0 12px;
+  }
+
+  #category {
+    margin: 8px 0;
+  }
+
+  #exerciseName {
+    margin: 8px 0 12px;
+  }
+
+  #description {
+    margin: 12px 0;
+    line-height: 1.6;
+  }
+
+  #repetitions {
+    margin: 12px 0;
+  }
+
+  .hera-note {
+    margin: 10px 0;
+  }
+
+  
+  /* 操作ボタンを画面下部に固定 */
+  #exerciseControls {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #f2f7f6;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.08);
+    margin: 0;
+    box-sizing: border-box;
+  }
+
+  #exerciseControls button {
+    width: 100%;
+    max-width: 420px;
+    min-height: 52px;
+    margin: 0 auto;
+    font-size: 1.1rem;
+  }
+
+  #completeArea p {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+  }
+
+  #nextArea h2 {
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+  }
+
+  #completeMessage {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  /* 固定ボタンで説明文が隠れないようにする */
+  #exerciseDetails {
+    padding-bottom: 180px;
+  }
+
+ 
+  /* 長い運動名のはみ出しを防ぐ */
+  #exerciseName {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 運動動画の高さを調整 */
+  #exerciseVideo {
+    max-height: 30vh;
+    object-fit: contain;
+  }
+
+  /* 説明文だけをスクロール可能にする */
+  #description {
+    max-height: 18vh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border: 1px solid #d5e1d8;
+    border-radius: 8px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+  }
+}
+
   </style>
+
+
 </head>
 <body>
   <main class="hera-wrap">
