@@ -6,308 +6,741 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HERA | 疼痛記録</title>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    .pain-wrap {
+      max-width: 600px;
+      margin: 15px auto;
+      padding: 16px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    .pain-wrap h1 {
+      font-size: clamp(28px, 8vw, 40px);
+      margin: 12px 0;
+    }
+
+    .pain-wrap h2 {
+      font-size: 1.25rem;
+      margin: 16px 0;
+    }
+
+    .page-description {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin: 8px 0 20px;
+    }
+
+    .pain-panel {
+      background: #ffffff;
+      border: 1px solid #dce6e1;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 16px 0;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: 0.9rem;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    #calendarTitle {
+      font-size: 1.2rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .calendar-header button {
+      background: #24766a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .weekday {
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 6px 0;
+    }
+
+    .calendar-grid .calendar-day {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px 0;
+      margin: 0;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #f3f5f4;
+      color: #34433e;
+      font-size: 1rem;
+      font-weight: normal;
+      box-shadow: none;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .calendar-grid .has-record {
+      background: #dcebe3;
+      color: #24766a;
+      font-weight: bold;
+    }
+
+    .calendar-grid .selected {
+      background: #24766a;
+      color: white;
+      border-color: #174f47;
+      font-weight: bold;
+    }
+
+    .calendar-grid .today {
+      border-color: #24766a;
+    }
+
+    .calendar-note {
+      font-size: 0.85rem;
+      color: #526b65;
+      line-height: 1.6;
+      margin: 14px 0 4px;
+    }
+
+    .detail-card {
+      background: #f3f7f2;
+      padding: 18px 12px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+
+    .detail-date {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .pain-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .pain-label {
+      font-size: 0.9rem;
+      color: #526b65;
+    }
+
+    .pain-number {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .pain-unit {
+      font-size: 0.8rem;
+    }
+
+    .pain-change {
+      border-top: 1px solid #d5e1d8;
+      margin-top: 14px;
+      padding-top: 14px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    #downloadCsvButton {
+      width: 100%;
+      max-width: 420px;
+      min-height: 52px;
+      font-size: 1rem;
+      margin-top: 12px;
+    }
+  </style>
 </head>
+
 <body>
-  <main style="max-width: 600px; margin: 30px auto; padding: 20px; text-align: center;">
-    <h1>疼痛記録</h1>
-    <p>運動前後の疼痛スコアを日付ごとに確認できます。</p>
 
-    <div id="painHistoryList">
-  <p>疼痛記録を読み込みます。</p>
-</div>
+<main class="pain-wrap">
 
-<h2>疼痛スコアの推移</h2>
-<div id="painChart" style="width:100%; overflow-x:auto;">
-  <svg id="painChartSvg"
-     viewBox="0 0 560 300"
-     style="width:100%; max-width:560px; height:auto;"
-     role="img"
-     aria-label="運動前後の疼痛スコアの推移グラフ">
+  <h1>疼痛記録</h1>
 
-  <line x1="55" y1="20" x2="55" y2="250"
-        stroke="#666" stroke-width="2"/>
+  <p class="page-description">
+    運動前後の痛みの変化を確認できます。
+  </p>
 
-  <line x1="55" y1="250" x2="530" y2="250"
-        stroke="#666" stroke-width="2"/>
+  <!-- 疼痛グラフ -->
 
-  <text x="15" y="25" font-size="14">100</text>
-  <text x="25" y="140" font-size="14">50</text>
-  <text x="35" y="255" font-size="14">0</text>
+  <section class="pain-panel">
 
-</svg>
+    <h2>疼痛スコアの推移</h2>
 
-<div style="display:flex; justify-content:center; gap:25px; margin-top:10px;">
-  <span style="color:#2878c8;">● 運動前</span>
-  <span style="color:#e58a32;">● 運動後</span>
-</div>
+    <svg id="painChartSvg"
+      viewBox="0 0 560 300"
+      style="width:100%; height:auto;"
+      role="img"
+      aria-label="運動前後の疼痛スコアの推移グラフ">
+    </svg>
 
-</div>
+    <div class="chart-legend">
+      <span style="color:#2878c8;">● 運動前</span>
+      <span style="color:#e58a32;">● 運動後</span>
+    </div>
 
-<p><button id="downloadCsvButton" type="button">疼痛記録をCSVで保存</button></p>
+    <p id="chartMessage" class="calendar-note"></p>
 
-<p><a href="index.html">トップ画面に戻る</a></p>
-  </main>
+  </section>
+
+  <!-- カレンダー -->
+
+  <section class="pain-panel">
+
+    <div class="calendar-header">
+
+      <button id="prevMonth" type="button"
+        aria-label="前の月">‹</button>
+
+      <span id="calendarTitle"></span>
+
+      <button id="nextMonth" type="button"
+        aria-label="次の月">›</button>
+
+    </div>
+
+    <div id="calendarGrid" class="calendar-grid"></div>
+
+    <p class="calendar-note">
+      緑色の日付には疼痛記録があります。<br>
+      日付を押すと詳細を確認できます。
+    </p>
+
+    <div id="painDetail" class="detail-card"
+      aria-live="polite"></div>
+
+  </section>
+
+  <!-- CSV保存 -->
+
+  <p>
+    <button id="downloadCsvButton" type="button">
+      疼痛記録をCSVで保存
+    </button>
+  </p>
+
+  <p>
+    <a href="index.html">トップ画面に戻る</a>
+  </p>
+
+</main>
 
 <script>
-  const historyList = document.getElementById("painHistoryList");
-const downloadCsvButton = document.getElementById("downloadCsvButton");
 
-downloadCsvButton.addEventListener("click", () => {
-  const records = JSON.parse(
-    localStorage.getItem("hera_pain_history_v1") || "[]"
-  );
+  const patientId =
+    localStorage.getItem("hera_patient_id_v1");
 
-const patientId = localStorage.getItem("hera_patient_id_v1");
-const patientRecords = records.filter(record =>
-  record.patientId === patientId
-);
-
-  if (!Array.isArray(records) || patientRecords.length === 0) {
-    alert("保存する疼痛記録がありません。");
-    return;
-  }
-
-  const rows = [
-    ["患者ID", "日付", "運動前", "運動後", "変化量"],
-   ...patientRecords.map(record => [
-  record.patientId ?? "",
-  record.date,
-  record.prePain ?? "",
-      record.postPain ?? "",
-      record.prePain != null && record.postPain != null
-        ? Number(record.postPain) - Number(record.prePain)
-        : ""
-    ])
-  ];
-
-  const csv = rows.map(row => row.join(",")).join("\r\n");
-
-const blob = new Blob(["\uFEFF" + csv], {
-  type: "text/csv;charset=utf-8;"
-});
-
-const url = URL.createObjectURL(blob);
-const link = document.createElement("a");
-
-link.href = url;
-link.download = "HERA_疼痛記録.csv";
-document.body.appendChild(link);
-link.click();
-document.body.removeChild(link);
-
-setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-});
+  let patientRecords = [];
 
   try {
+
     const records = JSON.parse(
       localStorage.getItem("hera_pain_history_v1") || "[]"
     );
-const patientId = localStorage.getItem("hera_patient_id_v1");
-   const patientRecords = records.filter(record =>
-  record.patientId === patientId
-);
+
     if (!Array.isArray(records)) {
       throw new Error("記録形式が正しくありません");
     }
 
-   
-if (patientRecords.length === 0) {
-      historyList.textContent = "まだ疼痛記録がありません。";
-    } else {
-      historyList.textContent = "";
- 
-patientRecords.sort((a, b) => b.date.localeCompare(a.date));
+    patientRecords = records
+      .filter(record =>
+        record.patientId === patientId &&
+        typeof record.date === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(record.date)
+      )
+      .sort((a, b) => a.date.localeCompare(b.date));
 
-let graphRecords = [...patientRecords].sort((a, b) =>
-  a.date.localeCompare(b.date)
-);
+  } catch (error) {
 
-const useTestData = false;
+    console.error(error);
+    alert("疼痛記録を読み込めませんでした。");
 
-const testRecords = Array.from({ length: 14 }, (_, i) => ({
-  date: `2026-10-${String(i + 1).padStart(2, "0")}`,
-  prePain: 65 - i * 2,
-  postPain: 45 - i
-}));
-
-if (useTestData) {
-  graphRecords = testRecords;
-}
-
-const graphLeft = 80;
-const graphRight = 510;
-const graphWidth = graphRight - graphLeft;
-
-function getGraphX(index, total) {
-  if (total === 1) {
-    return (graphLeft + graphRight) / 2;
   }
-  return graphLeft + (index / (total - 1)) * graphWidth;
-}
 
-const prePainPoints = [];
-const postPainPoints = [];
+  const today = new Date();
 
-const svg = document.getElementById("painChartSvg");
+  function formatDate(date) {
 
-if (svg && records.length > 0) {
-graphRecords.forEach((record, index) => {
-  
-const latestRecord = record;
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
 
-const dateLabel = document.createElementNS(
-  "http://www.w3.org/2000/svg", "text"
-);
+  }
 
-dateLabel.setAttribute("x", String(getGraphX(index, graphRecords.length)));
-dateLabel.setAttribute("y", "275");
-dateLabel.setAttribute("text-anchor", "middle");
-dateLabel.setAttribute("font-size", "12");
-dateLabel.setAttribute("fill", "#555");
-dateLabel.textContent = record.date.slice(5).replace("-", "/");
+  const todayString = formatDate(today);
 
-const labelInterval = Math.ceil(graphRecords.length / 7);
+  let selectedDate = patientRecords.length
+    ? patientRecords[patientRecords.length - 1].date
+    : todayString;
 
-if (
-  index % labelInterval === 0 ||
-  (index === graphRecords.length - 1 &&
-   index % labelInterval !== 1)
-) {
-  svg.appendChild(dateLabel);
-}
+  let currentYear = Number(selectedDate.slice(0, 4));
+  let currentMonth = Number(selectedDate.slice(5, 7)) - 1;
 
-  const score = Number(latestRecord.prePain);
+  function validScore(value) {
 
-  if (latestRecord.prePain != null &&
-      Number.isFinite(score) &&
-      score >= 0 && score <= 100) {
-    const y = 250 - (score / 100) * 230;
+    return value != null &&
+      value !== "" &&
+      Number.isFinite(Number(value)) &&
+      Number(value) >= 0 &&
+      Number(value) <= 100;
 
-    const point = document.createElementNS(
-      "http://www.w3.org/2000/svg", "circle"
+  }
+
+  // 疼痛グラフ
+
+  function renderChart() {
+
+    const svg = document.getElementById("painChartSvg");
+
+    svg.replaceChildren();
+
+    const ns = "http://www.w3.org/2000/svg";
+
+    function addElement(tag, attributes, text) {
+
+      const element = document.createElementNS(ns, tag);
+
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+
+      if (text !== undefined) {
+        element.textContent = text;
+      }
+
+      svg.appendChild(element);
+
+      return element;
+
+    }
+
+    const left = 55;
+    const right = 530;
+    const top = 20;
+    const bottom = 250;
+
+    [0, 25, 50, 75, 100].forEach(score => {
+
+      const y = bottom - score * 2.3;
+
+      addElement("line", {
+        x1: left,
+        y1: y,
+        x2: right,
+        y2: y,
+        stroke: "#dce5df",
+        "stroke-width": 1
+      });
+
+      addElement("text", {
+        x: 43,
+        y: y + 5,
+        "text-anchor": "end",
+        "font-size": 16,
+        fill: "#555"
+      }, score);
+
+    });
+
+    addElement("line", {
+      x1: left, y1: top,
+      x2: left, y2: bottom,
+      stroke: "#777"
+    });
+
+    addElement("line", {
+      x1: left, y1: bottom,
+      x2: right, y2: bottom,
+      stroke: "#777"
+    });
+
+    const monthPrefix =
+      `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+
+    const graphRecords = patientRecords.filter(record =>
+      record.date.startsWith(monthPrefix)
     );
 
-    
-point.setAttribute("cx", String(getGraphX(index, graphRecords.length)));
+    document.getElementById("chartMessage").textContent =
+      graphRecords.length === 0
+        ? "この月の疼痛記録はありません。"
+        : `${currentYear}年${currentMonth + 1}月の疼痛記録`;
 
-    point.setAttribute("cy", String(y));
-    point.setAttribute("r", "6");
-    point.setAttribute("fill", "#2878c8");
+    if (graphRecords.length === 0) return;
 
-    svg.appendChild(point);
+    const daysInMonth =
+      new Date(currentYear, currentMonth + 1, 0).getDate();
 
-prePainPoints.push({
-  x: getGraphX(index, graphRecords.length),
-  y: y
-});
+    function getX(day) {
 
-const postScore = Number(latestRecord.postPain);
+      return left + 10 +
+        ((day - 1) / (daysInMonth - 1)) *
+        (right - left - 20);
 
-if (latestRecord.postPain != null &&
-    Number.isFinite(postScore) &&
-    postScore >= 0 && postScore <= 100) {
-
-  const postY = 250 - (postScore / 100) * 230;
-
-  const postPoint = document.createElementNS(
-    "http://www.w3.org/2000/svg", "circle"
-  );
-
-postPoint.setAttribute("cx", String(getGraphX(index, graphRecords.length)));
-postPoint.setAttribute("cy", String(postY));
-postPoint.setAttribute("r", "6");
-postPoint.setAttribute("fill", "#e58a32");
-  
-  svg.appendChild(postPoint);
-postPainPoints.push({
-  x: getGraphX(index, graphRecords.length),
-  y: postY
-});
-
-}
-  }
- 
-  });
-}
-
-if (prePainPoints.length >= 2) {
-
-  const preLine = document.createElementNS(
-    "http://www.w3.org/2000/svg", "polyline"
-  );
-
-  preLine.setAttribute(
-    "points",
-    prePainPoints.map(p => `${p.x},${p.y}`).join(" ")
-  );
-  preLine.setAttribute("fill", "none");
-  preLine.setAttribute("stroke", "#2878c8");
-  preLine.setAttribute("stroke-width", "2");
-
-  svg.appendChild(preLine);
-}
-
-if (postPainPoints.length >= 2) {
-  const postLine = document.createElementNS(
-    "http://www.w3.org/2000/svg", "polyline"
-  );
-
-  postLine.setAttribute(
-    "points",
-    postPainPoints.map(p => `${p.x},${p.y}`).join(" ")
-  );
-  postLine.setAttribute("fill", "none");
-  postLine.setAttribute("stroke", "#e58a32");
-  postLine.setAttribute("stroke-width", "2");
-
-  svg.appendChild(postLine);
-}
-patientRecords.forEach(record => {
-
-        const card = document.createElement("div");
-        card.style.cssText =
-  "background:#f3f7f2; padding:20px; margin:15px 0; border-radius:12px; white-space:pre-line; line-height:2;";
-
-        const pre = record.prePain ?? "--";
-        const post = record.postPain ?? "--";
-
-        let change = "--";
-let changeLabel = "";
-
-if (record.prePain != null && record.postPain != null) {
-  const difference = record.postPain - record.prePain;
-  change = difference > 0 ? `+${difference}` : difference;
-
-  if (difference < 0) {
-  changeLabel = "（改善）";
-} else if (difference > 0) {
-  changeLabel = "（悪化）";
-} else {
-  changeLabel = "（変化なし）";
-}
-}
-
-        card.textContent =
-  `${record.date}\n運動前：${pre} / 100\n運動後：${post} / 100\n`;
-
-const changeText = document.createElement("div");
-changeText.textContent = `変化：${change} ポイント ${changeLabel}`;
-
-if (changeLabel === "（改善）") {
-  changeText.style.color = "#207a45";
-} else if (changeLabel === "（悪化）") {
-  changeText.style.color = "#c0392b";
-}
-
-card.appendChild(changeText);
-        historyList.appendChild(card);
-      });
     }
-  } catch (error) {
-    historyList.textContent = "疼痛記録を読み込めませんでした。";
-    console.error(error);
+
+    const labelDays = [1, 5, 10, 15, 20, 25, daysInMonth];
+
+    labelDays.forEach(day => {
+
+      addElement("text", {
+        x: getX(day),
+        y: 278,
+        "text-anchor": "middle",
+        "font-size": 15,
+        fill: "#555"
+      }, `${currentMonth + 1}/${day}`);
+
+    });
+
+    function drawSeries(key, color) {
+
+      const points = graphRecords
+        .filter(record => validScore(record[key]))
+        .map(record => ({
+          x: getX(Number(record.date.slice(8, 10))),
+          y: bottom - Number(record[key]) * 2.3
+        }));
+
+      if (points.length >= 2) {
+
+        addElement("polyline", {
+          points: points.map(p => `${p.x},${p.y}`).join(" "),
+          fill: "none",
+          stroke: color,
+          "stroke-width": 2.5
+        });
+
+      }
+
+      points.forEach(point => {
+
+        addElement("circle", {
+          cx: point.x,
+          cy: point.y,
+          r: 5,
+          fill: color
+        });
+
+      });
+
+    }
+
+    drawSeries("prePain", "#2878c8");
+    drawSeries("postPain", "#e58a32");
+
   }
+
+  // カレンダー
+
+  function renderCalendar() {
+
+    const grid = document.getElementById("calendarGrid");
+
+    grid.replaceChildren();
+
+    document.getElementById("calendarTitle").textContent =
+      `${currentYear}年${currentMonth + 1}月`;
+
+    const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+    weekdays.forEach((day, index) => {
+
+      const label = document.createElement("div");
+
+      label.className = "weekday";
+      label.textContent = day;
+
+      if (index === 0) label.style.color = "#c0392b";
+      if (index === 6) label.style.color = "#2878c8";
+
+      grid.appendChild(label);
+
+    });
+
+    const firstDay =
+      new Date(currentYear, currentMonth, 1).getDay();
+
+    const lastDate =
+      new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+
+      grid.appendChild(document.createElement("div"));
+
+    }
+
+    for (let day = 1; day <= lastDate; day++) {
+
+      const dateString = formatDate(
+        new Date(currentYear, currentMonth, day)
+      );
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "calendar-day";
+      button.textContent = day;
+
+      const hasRecord = patientRecords.some(record =>
+        record.date === dateString
+      );
+
+      if (hasRecord) {
+        button.classList.add("has-record");
+      }
+
+      if (dateString === todayString) {
+        button.classList.add("today");
+      }
+
+      if (dateString === selectedDate) {
+        button.classList.add("selected");
+      }
+
+      button.setAttribute(
+        "aria-label",
+        `${dateString} ${hasRecord ? "記録あり" : "記録なし"}`
+      );
+
+      button.setAttribute(
+        "aria-pressed",
+        String(dateString === selectedDate)
+      );
+
+      button.addEventListener("click", () => {
+
+        selectedDate = dateString;
+
+        renderCalendar();
+        renderDetail();
+
+      });
+
+      grid.appendChild(button);
+
+    }
+
+  }
+
+  // 選択した日の疼痛記録
+
+  function renderDetail() {
+
+    const detail = document.getElementById("painDetail");
+
+    const record = patientRecords.find(item =>
+      item.date === selectedDate
+    );
+
+    const dateLabel =
+      `${Number(selectedDate.slice(0, 4))}年` +
+      `${Number(selectedDate.slice(5, 7))}月` +
+      `${Number(selectedDate.slice(8, 10))}日`;
+
+    if (!record) {
+
+      detail.innerHTML = `
+        <div class="detail-date">${dateLabel}</div>
+        <p>この日の疼痛記録はありません。</p>
+      `;
+
+      return;
+
+    }
+
+    const pre = validScore(record.prePain)
+      ? Number(record.prePain) : "--";
+
+    const post = validScore(record.postPain)
+      ? Number(record.postPain) : "--";
+
+    let changeText = "変化：算出できません";
+    let changeColor = "#555";
+
+    if (pre !== "--" && post !== "--") {
+
+      const difference = post - pre;
+
+      if (difference > 0) {
+
+        changeText = `変化：+${difference} ポイント（増加）`;
+        changeColor = "#c0392b";
+
+      } else if (difference < 0) {
+
+        changeText = `変化：${difference} ポイント（減少）`;
+        changeColor = "#207a45";
+
+      } else {
+
+        changeText = "変化：0 ポイント（変化なし）";
+
+      }
+
+    }
+
+    detail.innerHTML = `
+
+      <div class="detail-date">${dateLabel}</div>
+
+      <div class="pain-values">
+
+        <div>
+          <div class="pain-label">運動前</div>
+          <div class="pain-number" style="color:#2878c8;">
+            ${pre}
+            <span class="pain-unit">/ 100</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="pain-label">運動後</div>
+          <div class="pain-number" style="color:#e58a32;">
+            ${post}
+            <span class="pain-unit">/ 100</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pain-change" style="color:${changeColor};">
+        ${changeText}
+      </div>
+
+    `;
+
+  }
+
+  // 前月・翌月への切り替え
+
+  function changeMonth(amount) {
+
+    const date = new Date(
+      currentYear,
+      currentMonth + amount,
+      1
+    );
+
+    currentYear = date.getFullYear();
+    currentMonth = date.getMonth();
+
+    const prefix =
+      `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+
+    const monthRecords = patientRecords.filter(record =>
+      record.date.startsWith(prefix)
+    );
+
+    selectedDate = monthRecords.length
+      ? monthRecords[monthRecords.length - 1].date
+      : formatDate(date);
+
+    renderCalendar();
+    renderDetail();
+    renderChart();
+
+  }
+
+  document.getElementById("prevMonth")
+    .addEventListener("click", () => changeMonth(-1));
+
+  document.getElementById("nextMonth")
+    .addEventListener("click", () => changeMonth(1));
+
+  // CSV保存
+
+  document.getElementById("downloadCsvButton")
+    .addEventListener("click", () => {
+
+      if (patientRecords.length === 0) {
+
+        alert("保存する疼痛記録がありません。");
+        return;
+
+      }
+
+      const rows = [
+
+        ["患者ID", "日付", "運動前", "運動後", "変化量"],
+
+        ...patientRecords.map(record => [
+
+          record.patientId ?? "",
+          record.date,
+          record.prePain ?? "",
+          record.postPain ?? "",
+
+          validScore(record.prePain) &&
+          validScore(record.postPain)
+
+            ? Number(record.postPain) - Number(record.prePain)
+            : ""
+
+        ])
+
+      ];
+
+      const csv = rows.map(row =>
+        row.map(value =>
+          '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+      ).join("\r\n");
+
+      const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "HERA_疼痛記録.csv";
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    });
+
+  // 初期表示
+
+  renderChart();
+  renderCalendar();
+  renderDetail();
+
 </script>
 
 </body>

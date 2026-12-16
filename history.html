@@ -6,64 +6,51 @@
   <title>運動実施履歴 | HERA</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .history-wrap {
-      max-width: 520px;
-      margin: 30px auto;
-      padding: 0 20px 40px;
-    }
-    h1 { text-align: center; color: #247e70; }
-    .history-card {
-      background: #f3f7f2;
-      border-radius: 12px;
-      padding: 18px;
-      margin: 16px 0;
-    }
-    .history-bar {
-      height: 12px;
-      background: #e1e7df;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    .history-fill {
-      height: 100%;
-      background: #477b30;
-    }
-    .history-links {
-      text-align: center;
-      margin-top: 30px;
-    }
-    .history-links a {
-      display: inline-block;
-      margin: 8px;
-    }
+.history-wrap {max-width:600px;margin:15px auto;padding:16px;box-sizing:border-box;text-align:center}
+.history-wrap h1 {font-size:clamp(26px,7vw,40px);margin:12px 0;color:#24766a}
+.history-wrap h2 {font-size:1.15rem;margin:12px 0}
+.history-card {background:white;border:1px solid #dce6e1;border-radius:14px;padding:14px;margin:16px 0}
+.history-bar {height:10px;background:#e1e7df;border-radius:8px;overflow:hidden;margin:10px 0}
+.history-fill {height:100%;background:#477b30}
+#adherenceRate {font-size:2.3rem;font-weight:bold;color:#477b30;margin:8px 0}
+.history-wrap .small {font-size:.9rem;line-height:1.5;margin:8px 0}
+.calendar-header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.calendar-header button {min-width:44px;min-height:44px;padding:8px;margin:0;font-size:1.2rem;background:#24766a;color:white;border:0;border-radius:8px}
+.calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calendar-grid .calendar-day {width:100%;min-width:0;min-height:44px;padding:3px 0;margin:0;border:2px solid transparent;border-radius:8px;background:#f3f5f4;color:#34433e;font-size:1rem;box-shadow:none;box-sizing:border-box;line-height:1.2}
+.calendar-grid .full {background:#477b30;color:white}
+.calendar-grid .partial {background:#f4dfa8;color:#624900}
+.calendar-grid .zero {background:#f3d4ce;color:#85392c}
+.calendar-grid .selected {border-color:#174f47;outline:1px solid #174f47}
+.calendar-grid .today {text-decoration:underline}
+.legend {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:.8rem;margin:14px 0}
+.legend span {display:inline-flex;align-items:center;gap:4px}
+.legend i {width:12px;height:12px;border-radius:3px;border:1px solid #bbb}
+#dayDetails {background:#f3f7f2;border-radius:12px;padding:12px;margin-top:16px}
+.exercise-row {display:flex;align-items:center;gap:10px;text-align:left;padding:7px 0;border-bottom:1px solid #dce6e1;font-size:.95rem}
+.history-links a {display:block;margin:16px 0}
+#downloadHistoryCsvButton {width:100%;max-width:420px;min-height:52px;font-size:1rem}
   </style>
 </head>
 <body>
   <main class="history-wrap">
-    <h1>運動実施履歴</h1>
-
-<section id="calendarSection">
-  <h2>運動実施カレンダー</h2>
-  <div id="calendar"></div>
-
-<div id="dayDetails" style="display: none; background: #f3f7f2; padding: 18px; border-radius: 12px; margin-top: 20px;"></div>
-
-</section>
-<section class="history-card" id="adherenceSection">
-  <h2>運動アドヒアランス（28日間）</h2>
-  <p id="adherenceStartDate">開始日：未設定</p>
-  <p id="adherenceDays">達成日数：0日</p>
-  <p id="adherenceRate">運動実施率：--%</p>
-
-  <div class="history-bar">
-    <div class="history-fill" id="adherenceBar"
-         style="width: 0%;"></div>
-  </div>
-</section>
-    <p id="historySummary"></p>
-    <div id="historyList"></div>
-
+    <h1>運動実施状況</h1>
+    <p class="small">28日間の運動アドヒアランス</p>
+    <section class="history-card" id="adherenceSection">
+      <p class="small" id="adherenceStartDate">開始日：未設定</p>
+      <p class="small">現在までの運動実施率</p>
+      <p id="adherenceRate">--%</p>
+      <p class="small" id="adherenceDays">達成日数：0日</p>
+      <div class="history-bar"><div class="history-fill" id="adherenceBar" style="width:0%"></div></div>
+      <p class="small" id="periodProgress">期間の進捗：0 / 28日</p>
+      <div class="history-bar"><div class="history-fill" id="periodBar" style="width:0%;background:#24766a"></div></div>
+    </section>
+    <section class="history-card">
+      <h2>運動実施カレンダー</h2>
+      <div id="calendar"></div>
+      <p class="small">日付を押すと詳細を確認できます。</p>
+      <div id="dayDetails" aria-live="polite"></div>
+    </section>
 <p><button id="downloadHistoryCsvButton" type="button">運動実施履歴をCSVで保存</button></p>
 
     <div class="history-links">
@@ -136,7 +123,7 @@ const rows = [
   ])
 ];
 
-const csv = rows.map(row => row.join(",")).join("\r\n");
+const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
 
 const blob = new Blob(["\uFEFF" + csv], {
   type: "text/csv;charset=utf-8;"
@@ -156,288 +143,59 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 });
 
-    function renderHistory() {
-      const summary = document.getElementById("historySummary");
-      const list = document.getElementById("historyList");
-
-      let records = [];
-
-      try {
-        records = JSON.parse(
-          localStorage.getItem(RECORD_KEY) || "[]"
-        );
-        if (!Array.isArray(records)) records = [];
-      } catch (error) {
-        records = [];
-      }
-
-      
-const patientId = localStorage.getItem("hera_patient_id_v1");
-
-const validRecords = records.filter(
-  record => record &&
-    record.patientId === patientId &&
-    typeof record.date === "string" &&
-    Array.isArray(record.completed)
-);
-
-      validRecords.sort((a, b) =>
-        b.date.localeCompare(a.date)
-      );
-
-const uniqueDates = new Set(validRecords.map(record => record.date));
-
-summary.textContent =
-  `運動を実施した日数：${uniqueDates.size}日`;
-
-      list.replaceChildren();
-
-      if (validRecords.length === 0) {
-        list.textContent = "まだ運動記録はありません。";
-        return;
-      }
-
-      validRecords.forEach(record => {
-        const count = new Set(
-          record.completed.filter(
-            index => Number.isInteger(index) &&
-              index >= 0 && index < 10
-          )
-        ).size;
-
-        const card = document.createElement("div");
-        card.className = "history-card";
-
-        const label = document.createElement("p");
-        label.textContent =
-          `${record.date}　${count} / 10 種目`;
-
-        const bar = document.createElement("div");
-        bar.className = "history-bar";
-
-        const fill = document.createElement("div");
-        fill.className = "history-fill";
-        fill.style.width = `${count * 10}%`;
-
-        bar.appendChild(fill);
-        card.appendChild(label);
-        card.appendChild(bar);
-        list.appendChild(card);
-      });
-    }
-
+    function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+const todayKey = dateKey(new Date());
+let selectedDate = todayKey;
 let displayedDate = new Date();
 displayedDate.setDate(1);
-
-    function renderCalendar() {
-      const calendar = document.getElementById("calendar");
-      const today = displayedDate;
-      const year = today.getFullYear();
-      const month = today.getMonth();
-
-      const firstDay = new Date(year, month, 1).getDay();
-      const lastDate = new Date(year, month + 1, 0).getDate();
-
-      let records = [];
-
-      try {
-        records = JSON.parse(
-          localStorage.getItem(RECORD_KEY) || "[]"
-        );
-        if (!Array.isArray(records)) records = [];
-      } catch (error) {
-        records = [];
-      }
-
-const patientId = localStorage.getItem("hera_patient_id_v1");
-
-records = records.filter(record =>
-  record &&
-  record.patientId === patientId &&
-  typeof record.date === "string" &&
-  Array.isArray(record.completed)
-);
-
-      const completionByDate = {};
-
-      records.forEach(record => {
-  if (!completionByDate[record.date]) {
-    completionByDate[record.date] = new Set();
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+  let records;
+  try {
+    records = JSON.parse(localStorage.getItem(RECORD_KEY) || "[]");
+    if (!Array.isArray(records)) throw new Error("Invalid records");
+  } catch(error) {
+    calendar.textContent = "運動記録を読み込めませんでした。";
+    return;
   }
-
-  record.completed.forEach(index => {
-    if (
-      Number.isInteger(index) &&
-      index >= 0 &&
-      index < 10
-    ) {
-      completionByDate[record.date].add(index);
-    }
+  const patientId = localStorage.getItem("hera_patient_id_v1");
+  const byDate = new Map();
+  records.filter(r => r && r.patientId === patientId && typeof r.date === "string" && Array.isArray(r.completed)).forEach(r => {
+    if (!byDate.has(r.date)) byDate.set(r.date,new Set());
+    r.completed.forEach(i => {if(Number.isInteger(i)&&i>=0&&i<10) byDate.get(r.date).add(i);});
   });
-});
-
-// カレンダー表示用に種目数へ変換
-Object.keys(completionByDate).forEach(date => {
-  completionByDate[date] = completionByDate[date].size;
-});
-
-      const title = document.createElement("h3");
-      title.textContent = `${year}年${month + 1}月`;
-
-      const navigation = document.createElement("div");
-      navigation.style.display = "flex";
-      navigation.style.justifyContent = "space-between";
-      navigation.style.alignItems = "center";
-
-      const prevButton = document.createElement("button");
-      prevButton.textContent = "← 前の月";
-
-      const nextButton = document.createElement("button");
-      nextButton.textContent = "次の月 →";
-
-      navigation.appendChild(prevButton);
-      navigation.appendChild(title);
-      navigation.appendChild(nextButton);
-
-prevButton.addEventListener("click", () => {
-  displayedDate.setMonth(displayedDate.getMonth() - 1);
-  renderCalendar();
-});
-
-nextButton.addEventListener("click", () => {
-  displayedDate.setMonth(displayedDate.getMonth() + 1);
-  renderCalendar();
-});
-
-      const grid = document.createElement("div");
-      grid.style.display = "grid";
-      grid.style.gridTemplateColumns = "repeat(7, 1fr)";
-      grid.style.gap = "8px";
-      grid.style.textAlign = "center";
-
-      ["日", "月", "火", "水", "木", "金", "土"].forEach(day => {
-        const cell = document.createElement("div");
-        cell.textContent = day;
-        grid.appendChild(cell);
-      });
-
-      for (let i = 0; i < firstDay; i++) {
-        grid.appendChild(document.createElement("div"));
-      }
-
-      for (let day = 1; day <= lastDate; day++) {
-        const cell = document.createElement("div");
-        cell.textContent = day;
-        cell.style.padding = "10px 0";
-        cell.style.background = "#f3f7f2";
-        cell.style.borderRadius = "8px";
-
-        const dateKey =
-          `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-
-        const count = completionByDate[dateKey] || 0;
-
-        cell.style.cursor = "pointer";
-
-        
-        cell.addEventListener("click", () => {
-          const details = document.getElementById("dayDetails");
-
-          const exerciseNames = [
-            "拳曲げ運動",
-            "指曲げ運動",
-            "指歩き運動",
-            "手首回し運動",
-            "指開き運動",
-            "タオル握り運動",
-            "タオル摘み運動",
-            "タオル捻り運動",
-            "タオル手関節屈伸運動",
-            "タオル指挟み運動"
-          ];
-
-          const completed = new Set();
-
-          records.forEach(record => {
-            if (record && record.date === dateKey &&
-                Array.isArray(record.completed)) {
-              record.completed.forEach(index => {
-                if (Number.isInteger(index) &&
-                    index >= 0 && index < 10) {
-                  completed.add(index);
-                }
-              });
-            }
-          });
-
-          details.replaceChildren();
-
-          const heading = document.createElement("h3");
-          heading.textContent =
-            `${year}年${month + 1}月${day}日の運動記録`;
-          details.appendChild(heading);
-
-          const summary = document.createElement("p");
-          summary.textContent =
-            `${completed.size} / 10 種目完了`;
-          details.appendChild(summary);
-
-          exerciseNames.forEach((name, index) => {
-            const item = document.createElement("p");
-            item.textContent =
-              `${completed.has(index) ? "✓" : "－"} ${name}`;
-            item.style.color =
-              completed.has(index) ? "#247e70" : "#777777";
-            details.appendChild(item);
-          });
-
-          details.style.display = "block";
-        });
-
-        if (count === 10) {
-          cell.style.background = "#477b30";
-          cell.style.color = "white";
-          cell.style.fontWeight = "bold";
-        } else if (count > 0) {
-          cell.style.background = "#b9d9a7";
-          cell.style.color = "#203c20";
-        }
-
-        grid.appendChild(cell);
-      }
-
-      const legend = document.createElement("div");
-      legend.style.display = "flex";
-      legend.style.flexWrap = "wrap";
-      legend.style.gap = "12px";
-      legend.style.marginTop = "16px";
-      legend.style.fontSize = "13px";
-
-      [
-        ["#477b30", "10種目完了"],
-        ["#b9d9a7", "一部実施"],
-        ["#f3f7f2", "記録なし"]
-      ].forEach(([color, text]) => {
-        const item = document.createElement("span");
-        item.style.display = "inline-flex";
-        item.style.alignItems = "center";
-        item.style.gap = "5px";
-
-        const square = document.createElement("span");
-        square.style.display = "inline-block";
-        square.style.width = "14px";
-        square.style.height = "14px";
-        square.style.background = color;
-        square.style.border = "1px solid #d4ddd1";
-        square.style.borderRadius = "3px";
-
-        item.appendChild(square);
-        item.appendChild(document.createTextNode(text));
-        legend.appendChild(item);
-      });
-
-      calendar.replaceChildren(navigation, grid, legend);
-    }
+  const year=displayedDate.getFullYear(), month=displayedDate.getMonth();
+  const nav=document.createElement("div"); nav.className="calendar-header";
+  function monthButton(label,amount,aria) {
+    const b=document.createElement("button"); b.type="button"; b.textContent=label; b.setAttribute("aria-label",aria);
+    b.onclick=()=>{displayedDate.setMonth(displayedDate.getMonth()+amount); const prefix=dateKey(displayedDate).slice(0,7); selectedDate=todayKey.startsWith(prefix)?todayKey:([...byDate.keys()].filter(d=>d.startsWith(prefix)).sort().pop()||dateKey(displayedDate)); renderCalendar();}; return b;
+  }
+  const title=document.createElement("strong"); title.textContent=`${year}年${month+1}月`;
+  nav.append(monthButton("‹",-1,"前の月"),title,monthButton("›",1,"次の月"));
+  const grid=document.createElement("div"); grid.className="calendar-grid";
+  ["日","月","火","水","木","金","土"].forEach((d,i)=>{const e=document.createElement("div");e.textContent=d;e.style.fontSize=".85rem";if(i===0)e.style.color="#c0392b";if(i===6)e.style.color="#2878c8";grid.append(e);});
+  for(let i=0;i<new Date(year,month,1).getDay();i++)grid.append(document.createElement("div"));
+  for(let d=1;d<=new Date(year,month+1,0).getDate();d++){
+    const key=dateKey(new Date(year,month,d));const count=byDate.get(key)?.size||0;
+    const status=count===10?"全種目完了":count>0?"一部実施":byDate.has(key)?"完了0種目":"記録なし";
+    const b=document.createElement("button");b.type="button";b.className="calendar-day";
+    if(count===10)b.classList.add("full");else if(count>0)b.classList.add("partial");else if(byDate.has(key))b.classList.add("zero");
+    if(key===selectedDate)b.classList.add("selected");if(key===todayKey)b.classList.add("today");
+    b.textContent=d; b.setAttribute("aria-label",`${key} ${status}`);b.setAttribute("aria-pressed",String(key===selectedDate));
+    b.onclick=()=>{selectedDate=key;renderCalendar();};grid.append(b);
+  }
+  const legend=document.createElement("div");legend.className="legend";
+  [["#477b30","全種目完了"],["#f4dfa8","一部実施"],["#f3d4ce","完了0種目"],["#f3f5f4","記録なし"]].forEach(([color,label])=>{const e=document.createElement("span"),i=document.createElement("i");i.style.background=color;e.append(i,document.createTextNode(label));legend.append(e);});
+  calendar.replaceChildren(nav,grid,legend);
+  const details=document.getElementById("dayDetails");details.replaceChildren();
+  const heading=document.createElement("h3");heading.textContent=selectedDate.replace(/-/g,"/");details.append(heading);
+  if(!byDate.has(selectedDate)){const p=document.createElement("p");p.textContent="この日の運動記録はありません。";details.append(p);return;}
+  const completed=byDate.get(selectedDate);const summary=document.createElement("strong");summary.textContent=`${completed.size} / 10 種目完了`;details.append(summary);
+  const bar=document.createElement("div");bar.className="history-bar";const fill=document.createElement("div");fill.className="history-fill";fill.style.width=`${completed.size*10}%`;bar.append(fill);details.append(bar);
+  exerciseNames.forEach((name,i)=>{const row=document.createElement("div");row.className="exercise-row";row.textContent=`${completed.has(i)?"✓":"－"} ${name}運動`;row.style.color=completed.has(i)?"#24766a":"#666";details.append(row);});
+}
 function renderAdherence() {
   const patientId = localStorage.getItem("hera_patient_id_v1");
 
@@ -498,7 +256,7 @@ Object.entries(exercisesByDate).forEach(([date, completed]) => {
   if (completedDates.size === 0) {
     startElement.textContent = "開始日：未設定";
     daysElement.textContent = "達成日数：0日";
-    rateElement.textContent = "運動実施率：--%";
+    rateElement.textContent = "--%";
     barElement.style.width = "0%";
     return;
   }
@@ -543,12 +301,14 @@ Object.entries(exercisesByDate).forEach(([date, completed]) => {
   daysElement.textContent =
     `達成日数：${achievedDays} / ${elapsedDays}日`;
   rateElement.textContent =
-    `運動実施率：${rate.toFixed(1)}%`;
+    `${rate.toFixed(1)}%`;
 
   barElement.style.width = `${rate}%`;
+  document.getElementById("periodProgress").textContent = `期間の進捗：${elapsedDays} / 28日`;
+  document.getElementById("periodBar").style.width = `${elapsedDays / 28 * 100}%`;
 }
     renderCalendar();
-renderHistory();
+
 renderAdherence();
   </script>
 </body>
