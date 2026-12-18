@@ -773,11 +773,12 @@ localStorage.setItem(
 
 show("postPainScreen", false);
 showPainComparison();
-sshow("progress", false);
+show("progress", false);
 show("allDone", true);
-  } catch (error) {
-    alert("運動後の疼痛記録を保存できませんでした。");
-  }
+ } catch (error) {
+  console.error(error);
+  alert("運動後の疼痛記録を保存できませんでした。");
+}
 });
 
 function showPainComparison() {
