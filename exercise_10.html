@@ -777,7 +777,7 @@ show("progress", false);
 show("allDone", true);
  } catch (error) {
   console.error(error);
-  alert("運動後の疼痛記録を保存できませんでした。");
+  alert("エラーの詳細：" + error.message);
 }
 });
 
