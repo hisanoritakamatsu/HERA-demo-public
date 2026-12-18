@@ -139,7 +139,157 @@
     box-sizing: border-box;
   }
 }
+/* 運動終了画面のデザイン */
+#allDone {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 8px 0;
+  text-align: center;
+}
 
+#allDone .done-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #dcece4;
+  color: #24766a;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+#allDone h1 {
+  font-size: clamp(23px, 6.5vw, 32px);
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: #24766a;
+  margin: 8px 0;
+}
+
+#allDone .done-count {
+  font-size: 20px;
+  font-weight: bold;
+  color: #477b30;
+  margin: 8px 0;
+}
+
+#allDone .done-bar {
+  height: 7px;
+  background: #477b30;
+  border-radius: 10px;
+  margin: 10px 20px;
+}
+
+#allDone .done-message {
+  font-size: 15px;
+  margin: 10px 0 16px;
+  color: #56716b;
+}
+
+/* 疼痛評価カード */
+#painComparison {
+  background: #ffffff;
+  border: 1px solid #d5e1dc;
+  border-radius: 14px;
+  padding: 14px 10px;
+  margin: 14px 0;
+}
+
+#painComparison h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+#allDone .pain-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+#allDone .pain-item {
+  flex: 1;
+}
+
+#allDone .pain-label {
+  display: block;
+  font-size: 14px;
+  color: #56716b;
+  margin-bottom: 4px;
+}
+
+#allDone .pain-number {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+#resultPrePain {
+  color: #2878b8;
+}
+
+#resultPostPain {
+  color: #c47730;
+}
+
+#allDone .pain-unit {
+  font-size: 13px;
+  color: #56716b;
+}
+
+#allDone .pain-arrow {
+  font-size: 24px;
+  color: #82968f;
+}
+
+#allDone .pain-change {
+  border-top: 1px solid #dce6e1;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  font-size: 14px;
+}
+
+#resultPainChange {
+  font-size: 22px;
+  color: #24766a;
+}
+
+/* 終了画面のボタン */
+#allDone .done-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+#allDone .done-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 8px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid #b7d2ca;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #24766a;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.4;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#allDone .done-primary {
+  background: #24766a;
+  color: #ffffff;
+  border-color: #24766a;
+}
   </style>
 
 
@@ -222,23 +372,76 @@
   </button>
 </div>
 
-    <div id="allDone" class="hera-hidden">
-      <h1>本日のHERA完了！</h1>
-      <p>10種目すべて終了しました。お疲れさまでした！</p>
+   <div id="allDone" class="hera-hidden">
 
-<div id="painComparison" style="background: #f3f7f2; padding: 20px; border-radius: 12px; margin: 20px 0;">
-  <h2>運動前後の疼痛評価</h2>
-  <p>運動前：<strong id="resultPrePain">--</strong> / 100</p>
-  <p>運動後：<strong id="resultPostPain">--</strong> / 100</p>
-  <p>疼痛スコアの変化：<strong id="resultPainChange">--</strong> ポイント</p>
-</div>
+  <div class="done-icon">✓</div>
 
-      <button id="restartButton" type="button">最初からやり直す</button>
-    <p><a href="history.html">運動実施履歴を見る</a></p>
-<p><a href="pain_history.html">疼痛記録を見る</a></p>
+  <h1>本日のHERA完了！</h1>
 
-<p><a href="index.html">トップ画面に戻る</a></p>
+  <p class="done-count">10 / 10 種目完了</p>
+
+  <div class="done-bar"></div>
+
+  <p class="done-message">
+    今日もお疲れさまでした！
+  </p>
+
+  <div id="painComparison">
+
+    <h2>運動前後の疼痛評価</h2>
+
+    <div class="pain-values">
+
+      <div class="pain-item">
+        <span class="pain-label">運動前</span>
+        <strong id="resultPrePain" class="pain-number">--</strong>
+        <span class="pain-unit">/100</span>
+      </div>
+
+      <div class="pain-arrow">→</div>
+
+      <div class="pain-item">
+        <span class="pain-label">運動後</span>
+        <strong id="resultPostPain" class="pain-number">--</strong>
+        <span class="pain-unit">/100</span>
+      </div>
+
     </div>
+
+    <p class="pain-change">
+      疼痛スコアの変化：
+      <strong id="resultPainChange">--</strong>
+      ポイント
+    </p>
+
+  </div>
+
+  <div class="done-actions">
+
+    <a href="index.html"
+       class="done-button done-primary">
+      トップ画面に戻る
+    </a>
+
+    <a href="history.html"
+       class="done-button">
+      運動実施履歴を見る
+    </a>
+
+    <a href="pain_history.html"
+       class="done-button">
+      疼痛記録を見る
+    </a>
+
+    <button id="restartButton"
+            class="done-button"
+            type="button">
+      最初からやり直す
+    </button>
+
+  </div>
+
+</div>
   </div>
 </main>
 
@@ -366,6 +569,7 @@ record = { patientId, date, completed: [] };
     const show = (id, visible) => $(id).classList.toggle("hera-hidden", !visible);
 
     function renderExercise() {
+  show("progress", true);
       
 const ex = exercises[currentIndex];
 
@@ -569,8 +773,8 @@ localStorage.setItem(
 
 show("postPainScreen", false);
 showPainComparison();
+sshow("progress", false);
 show("allDone", true);
-
   } catch (error) {
     alert("運動後の疼痛記録を保存できませんでした。");
   }
